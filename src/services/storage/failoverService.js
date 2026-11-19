@@ -15,6 +15,7 @@ import {
 
 import ObjectMeta from "../../models/ObjectMeta.js";
 import logger from "../../config/logger.js";
+import { recordMetric } from "../metricsService.js";
 
 // Calculate SHA-256 checksum
 export function calculateChecksum(buffer) {
@@ -69,6 +70,7 @@ export async function uploadWithFailover({
       { storageKey, provider: "primary", bucket: storageConfig.primaryBucket },
       "Primary storage upload succeeded"
     );
+    recordMetric("UPLOAD", { filename: file.originalname, storageKey, provider: "primary" });
 
     // 2. Replicate to MinIO
     try {
@@ -94,6 +96,12 @@ export async function uploadWithFailover({
         },
         "Secondary replica upload failed (marked for reconciliation)"
       );
+      recordMetric("REPLICATION_FAILURE", {
+        filename: file.originalname,
+        storageKey,
+        provider: "secondary",
+        error: replicationError.message,
+      });
     }
   } catch (primaryError) {
     logger.warn(
@@ -104,6 +112,13 @@ export async function uploadWithFailover({
       },
       "Primary storage upload failed; initiating failover to secondary"
     );
+    recordMetric("FAILOVER", {
+      filename: file.originalname,
+      storageKey,
+      from: "primary",
+      to: "secondary",
+      error: primaryError.message,
+    });
 
     // 3. Fall back to MinIO
     try {
@@ -121,6 +136,12 @@ export async function uploadWithFailover({
         { storageKey, provider: "secondary", bucket: storageConfig.secondaryBucket },
         "Failover to secondary storage succeeded"
       );
+      recordMetric("UPLOAD", {
+        filename: file.originalname,
+        storageKey,
+        provider: "secondary",
+        failover: true,
+      });
     } catch (secondaryError) {
       logger.error(
         {
@@ -129,6 +150,11 @@ export async function uploadWithFailover({
         },
         "Multi-cloud upload failure: both primary and secondary storage failed"
       );
+      recordMetric("ERROR", {
+        operation: "upload",
+        filename: file.originalname,
+        error: secondaryError.message,
+      });
 
       throw new Error(
         "Upload failed on both AWS S3 and MinIO"
@@ -255,6 +281,11 @@ export async function downloadFromStorage(metadata) {
         },
         "File retrieved successfully from storage provider"
       );
+      recordMetric("DOWNLOAD", {
+        fileId: metadata._id,
+        filename: metadata.filename,
+        provider: location,
+      });
 
       return response.Body;
     } catch (error) {
@@ -277,6 +308,12 @@ export async function downloadFromStorage(metadata) {
     },
     "File download failed: object unreachable in all configured storage providers"
   );
+  recordMetric("ERROR", {
+    operation: "download",
+    fileId: metadata._id,
+    filename: metadata.filename,
+    error: "Object unreachable across providers",
+  });
 
   const error = new Error("File unavailable in both storage providers");
   error.statusCode = 503;
@@ -354,6 +391,14 @@ export async function deleteFromStorage(metadata) {
 
   const allSucceeded =
     results.primary === "DELETED" && results.secondary === "DELETED";
+
+  if (allSucceeded) {
+    recordMetric("DELETE", {
+      fileId: metadata._id,
+      filename: metadata.filename,
+      storageKey: metadata.storageKey,
+    });
+  }
 
   return {
     allSucceeded,

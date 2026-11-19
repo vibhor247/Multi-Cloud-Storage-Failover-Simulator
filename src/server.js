@@ -8,6 +8,7 @@ import connectDB from "./config/db.js";
 import fileRoutes from "./routes/fileRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import simulationRoutes from "./routes/simulationRoutes.js";
+import metricRoutes from "./routes/metricRoutes.js";
 import logger from "./config/logger.js";
 import {
   startReconciliationSchedule,
@@ -45,6 +46,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/simulate", simulationRoutes);
+app.use("/api/metrics", metricRoutes);
 
 // Serve built React dashboard static files
 app.use(express.static(clientDist));

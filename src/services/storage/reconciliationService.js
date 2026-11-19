@@ -13,6 +13,7 @@ import {
 import ObjectMeta from "../../models/ObjectMeta.js";
 import { calculateChecksum } from "./failoverService.js";
 import logger from "../../config/logger.js";
+import { recordMetric } from "../metricsService.js";
 
 // In-memory concurrency lock
 let isReconciling = false;
@@ -258,6 +259,15 @@ export async function reconcileFailedReplicas() {
       },
       "Reconciliation process completed"
     );
+
+    if (results.primaryRestored > 0 || results.secondaryRestored > 0) {
+      recordMetric("RECOVERY", {
+        count: results.primaryRestored + results.secondaryRestored,
+        primaryRestored: results.primaryRestored,
+        secondaryRestored: results.secondaryRestored,
+        durationMs: results.durationMs,
+      });
+    }
 
     return results;
   } finally {
