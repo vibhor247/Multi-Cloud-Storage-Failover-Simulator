@@ -1,0 +1,76 @@
+# ==============================================================================
+# CloudVault Multi-Cloud Storage Failover Simulator
+# Multi-Container Compose Stack
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Secondary Storage Provider: MinIO (S3-Compatible Object Storage)
+  # ----------------------------------------------------------------------------
+  cloudvault-minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: cloudvault-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    volumes:
+      - cloudvault-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - cloudvault-network
+
+  # ----------------------------------------------------------------------------
+  # Core Application: Express Backend + React Dashboard SPA
+  # ----------------------------------------------------------------------------
+  cloudvault-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cloudvault-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGO_URI: ${MONGODB_URI:-${MONGO_URI}}
+      MONGODB_URI: ${MONGODB_URI:-${MONGO_URI}}
+      JWT_SECRET: ${JWT_SECRET}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      S3_BUCKET: ${S3_BUCKET:-${S3_BUCKET_PRIMARY}}
+      S3_BUCKET_PRIMARY: ${S3_BUCKET_PRIMARY:-${S3_BUCKET}}
+      MINIO_ENDPOINT: ${MINIO_DOCKER_ENDPOINT:-http://cloudvault-minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET: ${MINIO_BUCKET:-${MINIO_BUCKET_SECONDARY}}
+      MINIO_BUCKET_SECONDARY: ${MINIO_BUCKET_SECONDARY:-${MINIO_BUCKET}}
+    depends_on:
+      cloudvault-minio:
+        condition: service_healthy
+    networks:
+      - cloudvault-network
+
+# ------------------------------------------------------------------------------
+# Persistent Volumes & Private Network
+# ------------------------------------------------------------------------------
+volumes:
+  cloudvault-minio-data:
+    name: cloudvault-minio-data
+
+networks:
+  cloudvault-network:
+    name: cloudvault-network
+    driver: bridge
+
