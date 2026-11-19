@@ -1,0 +1,50 @@
+graph TD
+    %% User Layer
+    Client["User / Web Browser"] -->|"HTTP(S) / JWT"| Frontend["React 18 SPA Dashboard (Vite 6)"]
+    Frontend -->|"REST API Requests"| Nginx["Nginx Reverse Proxy / SSL Termination"]
+
+    %% Backend Layer
+    subgraph AppHost ["CloudVault Core Application Server (Node.js / Express 5)"]
+        Nginx -->|"Proxy 127.0.0.1:5000"| Express["Express Backend Server"]
+        
+        subgraph Middlewares ["Security & Middleware Pipeline"]
+            Express --> AuthMW["authMiddleware (JWT Verification)"]
+            AuthMW --> AdminMW["adminMiddleware (RBAC Guard)"]
+            Express --> LogMW["Structured Pino HTTP Access Logger"]
+        end
+
+        subgraph CoreServices ["Storage & Reliability Services"]
+            FailoverSvc["Failover Engine (failoverService.js)"]
+            ReconSvc["Self-Healing Engine (reconciliationService.js)"]
+            SimSvc["Chaos Simulator (simulationService.js)"]
+            MetricsSvc["Telemetry Engine (metricsService.js)"]
+        end
+
+        AuthMW --> CoreServices
+    end
+
+    %% Database Layer
+    subgraph DatabaseTier ["Metadata Storage"]
+        Express -->|"Mongoose 9 TLS"| MongoAtlas[("MongoDB Atlas (Database Cluster)\nCollection: users, objectmetas")]
+    end
+
+    %% Storage Providers Layer
+    subgraph MultiCloudStorage ["Multi-Cloud Object Storage Tier"]
+        FailoverSvc -->|"Primary AWS SDK v3\n(x-amz-meta-sha256)"| S3["AWS S3 Bucket\n(Region: ap-south-1)\nBucket: cloudvault-primary-unique"]
+        
+        FailoverSvc -.->|"Failover & Dual Replication"| MinIO["MinIO Secondary Storage\n(Docker Container :9000)\nBucket: cloudvault-backup"]
+        
+        ReconSvc ==>|"Bidirectional Re-sync\n(MinIO <--> S3)"| S3
+        ReconSvc ==>|"Cryptographic Verification\n(SHA-256 Checksum)"| MinIO
+    end
+
+    %% Chaos & Outage Injection
+    SimSvc -.->|"In-Memory Outage Interception"| S3
+    SimSvc -.->|"In-Memory Outage Interception"| MinIO
+
+    %% Monitoring Tier
+    subgraph Observability ["Observability & Metrics"]
+        LogMW --> CloudWatchAgent["AWS CloudWatch Unified Agent"]
+        MetricsSvc --> HealthEndpoint["GET /api/health\nGET /api/metrics"]
+        CloudWatchAgent --> CloudWatchLogs["CloudWatch Log Groups & Alarms"]
+    end

@@ -1,0 +1,11 @@
+
+node_modules/
+client/node_modules/
+.env
+logs/
+coverage/
+.DS_Store
+
+scratch/
+*.log
+client/dist/

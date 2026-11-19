@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+client/node_modules
+
+# Frontend build artifact (built fresh inside Docker stage 1)
+client/dist
+
+# Secrets and environment files
+.env
+*.env
+*.pem
+*.key
+
+# Git metadata
+.git
+.gitignore
+
+# Logs and coverage
+logs
+coverage
+*.log
+
+# Temporary test files and scratchpads
+scratch
+*.txt
+
