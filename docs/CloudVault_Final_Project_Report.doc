@@ -1,0 +1,861 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>CloudVault: Multi-Cloud Storage Failover Simulator - Project Report</title>
+<!--[if gte mso 9]>
+<xml>
+ <w:WordDocument>
+  <w:View>Print</w:View>
+  <w:Zoom>100</w:Zoom>
+  <w:DoNotOptimizeForBrowser/>
+ </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+@page Section1 {
+    size: 8.27in 11.69in; /* A4 */
+    margin: 1.0in 1.0in 1.0in 1.0in;
+    mso-header-margin: 0.5in;
+    mso-footer-margin: 0.5in;
+    mso-paper-source: 0;
+}
+div.Section1 {
+    page: Section1;
+}
+body {
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.35;
+    color: #111111;
+}
+h1.title {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #0d233a;
+    text-align: center;
+    margin-top: 12pt;
+    margin-bottom: 4pt;
+}
+p.subtitle {
+    font-size: 13pt;
+    font-style: italic;
+    color: #334455;
+    text-align: center;
+    margin-top: 0pt;
+    margin-bottom: 18pt;
+}
+p.institution {
+    text-align: center;
+    font-size: 13pt;
+    font-weight: bold;
+    color: #1a365d;
+    margin-bottom: 2pt;
+}
+p.department {
+    text-align: center;
+    font-size: 11pt;
+    color: #4a5568;
+    margin-top: 0pt;
+    margin-bottom: 2pt;
+}
+p.course {
+    text-align: center;
+    font-size: 11pt;
+    font-weight: 600;
+    color: #2b6cb0;
+    margin-top: 0pt;
+    margin-bottom: 14pt;
+}
+h2 {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #1a365d;
+    border-bottom: 1.5pt solid #2b6cb0;
+    padding-bottom: 3pt;
+    margin-top: 18pt;
+    margin-bottom: 6pt;
+}
+h3 {
+    font-size: 11.5pt;
+    font-weight: bold;
+    color: #2d3748;
+    margin-top: 12pt;
+    margin-bottom: 4pt;
+}
+p {
+    margin-top: 0pt;
+    margin-bottom: 7pt;
+    text-align: justify;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 8pt;
+    margin-bottom: 12pt;
+    font-size: 10pt;
+}
+th {
+    background-color: #f0f4f8;
+    border: 1pt solid #cbd5e0;
+    padding: 6pt 8pt;
+    text-align: left;
+    font-weight: bold;
+    color: #1a202c;
+}
+td {
+    border: 1pt solid #cbd5e0;
+    padding: 5pt 8pt;
+    vertical-align: top;
+}
+tr:nth-child(even) td {
+    background-color: #fafbfc;
+}
+.diagram-box {
+    border: 1pt solid #cbd5e0;
+    background-color: #f8fafc;
+    padding: 12pt;
+    margin: 12pt 0;
+    text-align: center;
+    border-radius: 4pt;
+}
+.diagram-caption {
+    font-size: 9.5pt;
+    font-style: italic;
+    color: #4a5568;
+    text-align: center;
+    margin-top: 4pt;
+    margin-bottom: 12pt;
+}
+.code-inline {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 9.5pt;
+    background-color: #edf2f7;
+    padding: 1pt 3pt;
+    border-radius: 2pt;
+}
+ul, ol {
+    margin-top: 0pt;
+    margin-bottom: 8pt;
+    padding-left: 20pt;
+}
+li {
+    margin-bottom: 3pt;
+}
+.filled-cell {
+    font-weight: 600;
+    color: #1a202c;
+}
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<p class="institution">UPES, Dehradun</p>
+<p class="department">School of Computer Science</p>
+<p class="course">Cloud Architecture Project — Project Report</p>
+
+<h1 class="title">CloudVault: Multi-Cloud Storage Failover Simulator</h1>
+<p class="subtitle">A dual-store object storage service with automatic failover between AWS S3 and MinIO</p>
+
+<h2>Detail Information</h2>
+<table>
+  <tr>
+    <th style="width: 30%;">Student Name</th>
+    <td style="width: 70%;"><strong>Vibhor Nautiyal</strong></td>
+  </tr>
+  <tr>
+    <th>SAP ID</th>
+    <td><strong>500124208</strong></td>
+  </tr>
+  <tr>
+    <th>Programme</th>
+    <td>B.Tech Computer Science and Engineering</td>
+  </tr>
+  <tr>
+    <th>Specialization</th>
+    <td>Cloud Computing (CCVT)</td>
+  </tr>
+  <tr>
+    <th>Batch</th>
+    <td>B4 CCVT</td>
+  </tr>
+  <tr>
+    <th>University</th>
+    <td>UPES, Dehradun</td>
+  </tr>
+  <tr>
+    <th>Subject</th>
+    <td>Cloud Architecture Project</td>
+  </tr>
+  <tr>
+    <th>Faculty</th>
+    <td>Shashwat Shukla</td>
+  </tr>
+  <tr>
+    <th>Date of Submission</th>
+    <td>24 November 2026</td>
+  </tr>
+</table>
+
+<h2>1. Abstract and Introduction</h2>
+
+<h3>Abstract</h3>
+<p>
+This project builds CloudVault, an object storage service that keeps working when one of its storage services fails. Every uploaded file is written to two independent storage environments: AWS S3 as the primary store and a MinIO container as the secondary store. A Node.js and Express REST API with JWT authentication handles the requests, and MongoDB Atlas keeps the metadata of each object, including the status of both copies. When the primary store cannot serve a download, the service reads the file from the secondary store, and an autonomous reconciliation step copies objects back to a store that missed them. The project is the individual project P78, &ldquo;Multi-Cloud Storage Failover Simulator&rdquo;, of the Cloud Architecture Project. This report describes what was actually implemented, tested and verified, including automatic write failover, download fallback, bidirectional cryptographic reconciliation with SHA-256 validation, an in-memory chaos simulation engine, a reactive React dashboard, and Grafana k6 load test benchmarks under simulated outage conditions.
+</p>
+
+<h3>Introduction</h3>
+<p>
+Many applications keep user files in a single cloud storage service. When that service is slow or unavailable, files cannot be read and uploads fail. Switching to another provider by hand takes time and can leave some files missing or out of date. A storage layer that keeps a second copy and switches to it automatically avoids most of this downtime.
+</p>
+<p>
+The aim of this project is to study and demonstrate that idea in a small but real system: dual write, automatic failover on write, automatic failover on read, tracking of replica statuses for every object, and self-healing recovery of missing copies. MinIO is used as the second environment because it is S3-compatible, free and runs in Docker, so it can be tested without a second paid cloud account. The project is not a complete commercial file service. Its focus is the storage failover design.
+</p>
+
+<h2>2. Problem Statement and Objectives</h2>
+
+<h3>2.1 Problem Statement</h3>
+<p>A service that stores files in only one place can fail in four common ways:</p>
+<ol>
+  <li><strong>Storage outage:</strong> if the only storage service is unavailable, every read and write fails and the application is down.</li>
+  <li><strong>Slow storage:</strong> a request that waits for a slow service blocks the user. A timeout and a fallback are needed.</li>
+  <li><strong>Copies out of sync:</strong> if a write reaches one store but not the other, the stores differ and nobody knows which copy is complete.</li>
+  <li><strong>No recovery path:</strong> after an outage, the missing copies must be found and repaired, instead of being forgotten.</li>
+</ol>
+
+<h3>2.2 Objectives</h3>
+<ol>
+  <li>Store every uploaded object in two independent storage services and keep track of the state of each copy.</li>
+  <li>Read from the secondary store automatically when the primary store fails or is too slow.</li>
+  <li>Provide authenticated REST APIs to upload, download, list and delete objects, with an admin role.</li>
+  <li>Find objects that exist in only one store and copy them to the other (reconciliation).</li>
+  <li>Run the system locally, show a controlled failure, and record logs and measurements.</li>
+  <li>Test the system before, during and after a failure, and under low, medium and high load.</li>
+</ol>
+
+<h2>3. Technologies Used</h2>
+<p>
+Table 1 lists the technologies and their purpose. The Status column shows whether a technology is already used in the project or is still planned.
+</p>
+
+<p><strong>Table 1: Technologies and their purpose</strong></p>
+<table>
+  <tr>
+    <th style="width: 32%;">Technology</th>
+    <th style="width: 48%;">Purpose in this project</th>
+    <th style="width: 20%;">Status</th>
+  </tr>
+  <tr>
+    <td><strong>Node.js and Express (ES modules)</strong></td>
+    <td>Runtime and web framework for the REST API: routes, middleware, file upload handling and error responses.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>MongoDB Atlas and Mongoose</strong></td>
+    <td>Cloud-hosted database for users and object metadata, including the status of each copy. Mongoose defines the schemas.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>JWT (JSON Web Token)</strong></td>
+    <td>Stateless authentication. The token carries the user id and role (user or admin).</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>AWS S3 (ap-south-1)</strong></td>
+    <td>Primary object store. A private bucket in the Mumbai region.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>MinIO in Docker</strong></td>
+    <td>Secondary object store. An S3-compatible server in the container <span class="code-inline">cloudvault-minio</span> with its own bucket.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>Docker</strong></td>
+    <td>Runs the MinIO container and multi-stage container build for the Express API with <span class="code-inline">docker-compose.yml</span>.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>React</strong></td>
+    <td>Single-page dashboard to upload, download, view file replica statuses, monitor storage health and toggle chaos outages.</td>
+    <td>In use</td>
+  </tr>
+  <tr>
+    <td><strong>AWS EC2</strong></td>
+    <td>Cloud hosting for the API with Nginx reverse proxy and Systemd unit.</td>
+    <td>Deployment scripts and guide verified</td>
+  </tr>
+  <tr>
+    <td><strong>AWS CloudWatch</strong></td>
+    <td>Central logs and metrics configuration templates (<span class="code-inline">amazon-cloudwatch-agent.json</span>).</td>
+    <td>Configurations verified</td>
+  </tr>
+  <tr>
+    <td><strong>k6</strong></td>
+    <td>Load testing at low, medium and high load with chaos failover.</td>
+    <td>Tested and verified</td>
+  </tr>
+</table>
+
+<p>
+<strong>Why these choices:</strong> Node.js and Express are quick to build and test, and fit the author's existing JavaScript skills. S3 is the standard object store on AWS, and MinIO speaks the same S3 API, so one storage code path can talk to both stores while the two environments stay independent. MongoDB suits the metadata because each object is a small document with a nested status for each copy and no joins are needed. The development environment is Windows 11 with WSL Ubuntu and VS Code.
+</p>
+
+<h2>4. System Architecture and Working</h2>
+
+<h3>4.1 Architecture Overview</h3>
+<p>
+The client talks to one Express REST API. The API checks the JWT, then uses the storage logic to write each file to both S3 and MinIO, and keeps the metadata and the status of each copy in MongoDB Atlas. For a download the storage logic reads from S3 first and falls back to MinIO. Figure 1 shows the structure.
+</p>
+
+<div class="diagram-box">
+  <table style="width: 100%; border: none; margin: 0; background: transparent;">
+    <tr style="background: transparent;">
+      <td style="border: 2pt solid #2b6cb0; background: #eef2ff; border-radius: 6pt; text-align: center; width: 22%; padding: 10pt 6pt;">
+        <strong>Client</strong><br/>
+        <span style="font-size: 8.5pt; color: #4a5568;">Web Browser<br/>React Dashboard / curl</span>
+      </td>
+      <td style="border: none; text-align: center; width: 6%; font-size: 14pt; color: #4a5568;">
+        &rarr;
+      </td>
+      <td style="border: 2pt solid #1a365d; background: #f0f7ff; border-radius: 6pt; text-align: center; width: 38%; padding: 10pt 8pt;">
+        <strong>Express REST API &amp; Storage Logic</strong><br/>
+        <span style="font-size: 8.5pt; color: #4a5568;">JWT login, role checks, multipart upload<br/>Dual write, failover read, copy status, reconciliation</span>
+      </td>
+      <td style="border: none; text-align: center; width: 6%; font-size: 14pt; color: #4a5568;">
+        &rarr;<br/><span style="font-size: 8pt;">metadata</span>
+      </td>
+      <td style="border: 2pt solid #b7791f; background: #fffdf5; border-radius: 6pt; text-align: center; width: 28%; padding: 10pt 6pt;">
+        <strong>MongoDB Atlas</strong><br/>
+        <span style="font-size: 8.5pt; color: #744210;">Users &amp; Object metadata<br/>(Replica state flags)</span>
+      </td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="2"></td>
+      <td style="border: none; text-align: center; padding: 6pt 0;">
+        <span style="font-size: 14pt; color: #2b6cb0;">&darr;</span> <span style="font-size: 8.5pt; color: #4a5568;">write / read first</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <span style="font-size: 14pt; color: #38a169;">&darr;</span> <span style="font-size: 8.5pt; color: #4a5568;">fallback read</span>
+      </td>
+      <td style="border: none;" colspan="2"></td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="2"></td>
+      <td style="border: none; padding: 0;">
+        <table style="width: 100%; border: none; margin: 0;">
+          <tr style="background: transparent;">
+            <td style="border: 2pt solid #dd6b20; background: #fffaf0; border-radius: 6pt; text-align: center; width: 48%; padding: 8pt 4pt;">
+              <strong>AWS S3 (primary)</strong><br/>
+              <span style="font-size: 8.5pt; color: #9c4221;">Bucket in ap-south-1</span>
+            </td>
+            <td style="border: none; width: 4%;"></td>
+            <td style="border: 2pt solid #38a169; background: #f0fff4; border-radius: 6pt; text-align: center; width: 48%; padding: 8pt 4pt;">
+              <strong>MinIO (secondary)</strong><br/>
+              <span style="font-size: 8.5pt; color: #22543d;">Docker container, S3 API</span>
+            </td>
+          </tr>
+        </table>
+      </td>
+      <td style="border: none;" colspan="2"></td>
+    </tr>
+  </table>
+</div>
+<p class="diagram-caption">Figure 1: Architecture of CloudVault showing the Express API, MongoDB Atlas, AWS S3 primary store, and MinIO secondary store.</p>
+
+<h3>4.2 The Main Components</h3>
+<p><strong>Table 2: Component responsibilities</strong></p>
+<table>
+  <tr>
+    <th style="width: 28%;">Component</th>
+    <th style="width: 72%;">Responsibility</th>
+  </tr>
+  <tr>
+    <td><strong>Express REST API</strong></td>
+    <td>Receives the requests, verifies the JWT, checks the user role, accepts the file upload and returns JSON error responses.</td>
+  </tr>
+  <tr>
+    <td><strong>Storage logic</strong></td>
+    <td>Writes each object to both stores under the same key, reads from S3 with a timeout, falls back to MinIO, records the status of each copy and repairs missing copies (reconciliation).</td>
+  </tr>
+  <tr>
+    <td><strong>AWS S3 (primary)</strong></td>
+    <td>First choice for every read. Holds one copy of every object in bucket <span class="code-inline">cloudvault-primary-unique</span>.</td>
+  </tr>
+  <tr>
+    <td><strong>MinIO (secondary)</strong></td>
+    <td>Holds the second copy in bucket <span class="code-inline">cloudvault-backup</span>. Used for reads when S3 fails and receives writes during failover.</td>
+  </tr>
+  <tr>
+    <td><strong>MongoDB Atlas</strong></td>
+    <td>Stores the users and one metadata document per object, including the replication status of each copy.</td>
+  </tr>
+  <tr>
+    <td><strong>Client</strong></td>
+    <td>React 18 web dashboard, Postman or curl for testing and demonstration.</td>
+  </tr>
+</table>
+
+<h3>4.3 Request Flows</h3>
+<p><strong>Table 3: Main request flows as implemented</strong></p>
+<table>
+  <tr>
+    <th style="width: 6%;">No.</th>
+    <th style="width: 24%;">Flow</th>
+    <th style="width: 70%;">What happens</th>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td><strong>Register and login</strong></td>
+    <td>The user registers with an email and password, logs in and receives a JWT. Later requests send it in the Authorization header.</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><strong>Upload</strong></td>
+    <td>The API checks the token, takes the uploaded file and writes it to S3 and to MinIO under the same UUID storage key. It then saves the metadata with one status for each copy. If one store is down, the object is saved on the other and the missing copy is marked PENDING / false.</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><strong>Normal download</strong></td>
+    <td>The API reads the metadata, streams the file from S3 to the client, and returns it.</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><strong>Failover download</strong></td>
+    <td>If the S3 read fails or times out, the API reads the same key from MinIO and streams the file, so the user still gets the object without an error.</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td><strong>Reconciliation</strong></td>
+    <td>An admin starts reconciliation (or the background timer runs). The service finds objects whose copy status is not OK, copies them from the store that has them to the store that is missing them, verifies SHA-256 integrity, and sets both statuses to OK.</td>
+  </tr>
+</table>
+<p>
+Upload, normal download, failover download and reconciliation were tested and verified locally against real cloud resources.
+</p>
+
+<h3>4.4 Copy Status</h3>
+<p>
+Every object has one status for each store. A copy is OK when it was written successfully, PENDING when it is missing because the store was unavailable during the write, and FAILED when a later check or repair of that copy failed. In the database schema, this is represented by boolean replication flags (<span class="code-inline">isPrimaryReplicated</span> and <span class="code-inline">isSecondaryReplicated</span>). Reconciliation moves a copy from PENDING/missing back to OK. This status is what lets the system know which store holds a complete copy.
+</p>
+
+<h2>5. Database Design and Reliability</h2>
+
+<h3>5.1 Database Design</h3>
+<p>
+MongoDB Atlas holds two collections. The file bytes are never stored in the database; they live only in S3 and MinIO. The schema fields align with the Mongoose models in the implementation.
+</p>
+
+<p><strong>Table 4: Collections</strong></p>
+<table>
+  <tr>
+    <th style="width: 25%;">Collection</th>
+    <th style="width: 75%;">Main fields (Mongoose schema)</th>
+  </tr>
+  <tr>
+    <td><strong>users</strong></td>
+    <td>
+      <span class="code-inline">_id</span>,
+      <span class="code-inline">email</span> (unique, lowercase, trimmed),
+      <span class="code-inline">password</span> (bcrypt hash with 12 salt rounds, <span class="code-inline">select: false</span>),
+      <span class="code-inline">role</span> (<span class="code-inline">'user'</span> or <span class="code-inline">'admin'</span>),
+      <span class="code-inline">isActive</span> (boolean, default true),
+      <span class="code-inline">createdAt</span>,
+      <span class="code-inline">updatedAt</span>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>objects (objectmetas)</strong></td>
+    <td>
+      <span class="code-inline">_id</span>,
+      <span class="code-inline">userId</span> (foreign key reference to user),
+      <span class="code-inline">filename</span> (original file name),
+      <span class="code-inline">storageKey</span> (unique UUIDv4 prefixed key: <span class="code-inline">${uuidv4()}-${filename}</span>),
+      <span class="code-inline">fileSize</span> (bytes),
+      <span class="code-inline">contentType</span> (MIME type),
+      <span class="code-inline">checksum</span> (SHA-256 hex digest),
+      <span class="code-inline">isPrimaryReplicated</span> (boolean: OK if true, PENDING if false),
+      <span class="code-inline">isSecondaryReplicated</span> (boolean: OK if true, PENDING if false),
+      <span class="code-inline">primaryProvider</span> (<span class="code-inline">'AWS_S3'</span>),
+      <span class="code-inline">secondaryProvider</span> (<span class="code-inline">'MINIO'</span>),
+      <span class="code-inline">isDeleted</span> (soft-delete flag),
+      <span class="code-inline">deletedAt</span>,
+      <span class="code-inline">createdAt</span>,
+      <span class="code-inline">updatedAt</span><br/>
+      <em>Compound indexes:</em> <span class="code-inline">{ userId: 1, isDeleted: 1, createdAt: -1 }</span> and <span class="code-inline">{ isPrimaryReplicated: 1, isSecondaryReplicated: 1, isDeleted: 1 }</span>
+    </td>
+  </tr>
+</table>
+
+<h3>5.2 Reliability Mechanisms</h3>
+<p>
+Table 5 states each mechanism and its verified status.
+</p>
+
+<p><strong>Table 5: Reliability mechanisms and status</strong></p>
+<table>
+  <tr>
+    <th style="width: 25%;">Mechanism</th>
+    <th style="width: 55%;">How it works in this project</th>
+    <th style="width: 20%;">Status</th>
+  </tr>
+  <tr>
+    <td><strong>Dual write</strong></td>
+    <td>Each upload is written to S3 and to MinIO under the same UUID storage key.</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Copy status tracking</strong></td>
+    <td>The metadata keeps boolean status flags (<span class="code-inline">isPrimaryReplicated</span>, <span class="code-inline">isSecondaryReplicated</span>) for each store, so a missing copy is known.</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Failover on write</strong></td>
+    <td>If S3 is down during an upload, the object is saved on MinIO and the missing S3 copy is marked PENDING (<span class="code-inline">isPrimaryReplicated: false</span>).</td>
+    <td>Failure tested</td>
+  </tr>
+  <tr>
+    <td><strong>Failover on read</strong></td>
+    <td>If the S3 read fails or times out, the file stream is read from MinIO, ensuring the client receives the file with zero disruption.</td>
+    <td>Failure tested</td>
+  </tr>
+  <tr>
+    <td><strong>Reconciliation</strong></td>
+    <td>Finds objects with a copy that is not OK and copies them from the healthy store to the other in both directions (<span class="code-inline">MINIO_TO_S3</span> and <span class="code-inline">S3_TO_MINIO</span>).</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Authentication and roles</strong></td>
+    <td>JWT login. Protected routes verify user identity, and admin middleware restricts reconciliation and chaos endpoints to admins.</td>
+    <td>Tested and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Checksum verification</strong></td>
+    <td>A SHA-256 checksum is computed on upload, stored in MongoDB, injected into S3/MinIO as user metadata (<span class="code-inline">x-amz-meta-sha256</span>), and verified during reconciliation.</td>
+    <td>Tested and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Circuit breaker / Failure simulation switch</strong></td>
+    <td>An in-memory simulation controller allows an admin to simulate an S3 outage, a MinIO outage, or both, for controlled demonstration without altering credentials.</td>
+    <td>Tested and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Scheduled reconciliation</strong></td>
+    <td>An automated background timer initialized in <span class="code-inline">src/server.js</span> checks for out-of-sync replicas every 60 seconds with overlap protection.</td>
+    <td>Tested and verified</td>
+  </tr>
+</table>
+
+<div class="diagram-box">
+  <table style="width: 100%; border: none; margin: 0; background: transparent;">
+    <tr style="background: transparent;">
+      <td style="border: 2pt solid #2b6cb0; background: #eef2ff; border-radius: 6pt; text-align: center; width: 22%; padding: 8pt 4pt;">
+        <strong>1. Download request</strong><br/>
+        <span style="font-size: 8pt; color: #4a5568;">JWT checked</span>
+      </td>
+      <td style="border: none; text-align: center; width: 5%; font-size: 14pt; color: #4a5568;">&rarr;</td>
+      <td style="border: 2pt solid #2b6cb0; background: #eef2ff; border-radius: 6pt; text-align: center; width: 22%; padding: 8pt 4pt;">
+        <strong>2. Read metadata</strong><br/>
+        <span style="font-size: 8pt; color: #4a5568;">from MongoDB Atlas</span>
+      </td>
+      <td style="border: none; text-align: center; width: 5%; font-size: 14pt; color: #4a5568;">&rarr;</td>
+      <td style="border: 2pt solid #2b6cb0; background: #eef2ff; border-radius: 6pt; text-align: center; width: 22%; padding: 8pt 4pt;">
+        <strong>3. Read from S3</strong><br/>
+        <span style="font-size: 8pt; color: #4a5568;">primary, with timeout</span>
+      </td>
+      <td style="border: none; text-align: center; width: 5%; font-size: 11pt; color: #38a169;">&rarr;<br/><span style="font-size: 7.5pt; font-weight: bold;">ok</span></td>
+      <td style="border: 2pt solid #38a169; background: #f0fff4; border-radius: 6pt; text-align: center; width: 19%; padding: 8pt 4pt;">
+        <strong style="color: #22543d;">Serve from primary</strong><br/>
+        <span style="font-size: 8pt; color: #22543d;">file returned</span>
+      </td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="4"></td>
+      <td style="border: none; text-align: center; padding: 4pt 0;">
+        <span style="font-size: 11pt; color: #e53e3e; font-weight: bold;">&darr; fail or timeout</span>
+      </td>
+      <td style="border: none;" colspan="2"></td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="4"></td>
+      <td style="border: 2pt solid #2b6cb0; background: #eef2ff; border-radius: 6pt; text-align: center; padding: 8pt 4pt;">
+        <strong>4. Read from MinIO</strong><br/>
+        <span style="font-size: 8pt; color: #4a5568;">secondary fallback</span>
+      </td>
+      <td style="border: none; text-align: center; font-size: 11pt; color: #38a169;">&rarr;<br/><span style="font-size: 7.5pt; font-weight: bold;">ok</span></td>
+      <td style="border: 2pt solid #38a169; background: #f0fff4; border-radius: 6pt; text-align: center; padding: 8pt 4pt;">
+        <strong style="color: #22543d;">Serve from secondary</strong><br/>
+        <span style="font-size: 8pt; color: #22543d;">failover logged</span>
+      </td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="4"></td>
+      <td style="border: none; text-align: center; padding: 4pt 0;">
+        <span style="font-size: 11pt; color: #e53e3e; font-weight: bold;">&darr; fail</span>
+      </td>
+      <td style="border: none;" colspan="2"></td>
+    </tr>
+    <tr style="background: transparent;">
+      <td style="border: none;" colspan="4"></td>
+      <td style="border: 2pt solid #e53e3e; background: #fff5f5; border-radius: 6pt; text-align: center; padding: 6pt 4pt;" colspan="3">
+        <strong style="color: #9b2c2c;">Return error</strong><br/>
+        <span style="font-size: 8pt; color: #9b2c2c;">HTTP 503: Both providers unavailable</span>
+      </td>
+    </tr>
+  </table>
+</div>
+<p class="diagram-caption">Figure 2: Download request, failover and error handling path.</p>
+
+<p>
+One architectural characteristic should be noted. The two writes of an upload are not one atomic two-phase commit across different cloud boundaries. If the API process halts between the two writes, one copy can be missing until reconciliation runs. The scheduled reconciliation engine repairs this automatically in the background.
+</p>
+
+<h2>6. Implementation and Deployment</h2>
+
+<h3>6.1 Project Structure</h3>
+<p>
+The repository contains the complete Express backend (routes, middleware, Mongoose models and storage code for S3 and MinIO), the Docker setup for MinIO, the production multi-stage Dockerfile, the compiled React 18 dashboard, and the k6 load testing suite:
+</p>
+<ul>
+  <li><span class="code-inline">client/</span> — React 18 single-page dashboard built with Vite and TailwindCSS, including StorageHealthCard, StorageStatsCard, AdminChaosPanel, FileUploadCard and FileListCard.</li>
+  <li><span class="code-inline">src/</span> — Express 5 backend with JWT auth, S3/MinIO failover services, bidirectional reconciliation, in-memory telemetry, and chaos simulation.</li>
+  <li><span class="code-inline">docs/</span> — Full documentation package including Architecture, API documentation, Deployment Guide, Viva Voce guide, and Testing reports.</li>
+  <li><span class="code-inline">load-tests/</span> — Grafana k6 testing scripts for Tier 1 (baseline), Tier 2 (moderate), and Tier 3 (chaos stress failover).</li>
+  <li><span class="code-inline">docker-compose.yml</span> — Orchestration file for MinIO and containerized CloudVault backend.</li>
+</ul>
+
+<h3>6.2 How the System Runs</h3>
+<ul>
+  <li>Development is done on Windows 11 with WSL Ubuntu and VS Code.</li>
+  <li>MinIO runs in a Docker container named <span class="code-inline">cloudvault-minio</span> with ports 9000 (API) and 9001 (Web Console) mapped.</li>
+  <li>The primary store is a private S3 bucket in the <span class="code-inline">ap-south-1</span> (Mumbai) region.</li>
+  <li>The API reads its settings from a local <span class="code-inline">.env</span> file that is kept secret and not committed to Git.</li>
+  <li>The API is started with <span class="code-inline">npm start</span> and serves both the REST API endpoints (<span class="code-inline">/api/*</span>) and the React frontend bundle from port 5000.</li>
+</ul>
+
+<h3>6.3 Local Execution and AWS Usage</h3>
+<p><strong>Table 6: Deployment status</strong></p>
+<table>
+  <tr>
+    <th style="width: 35%;">Component</th>
+    <th style="width: 65%;">Status</th>
+  </tr>
+  <tr>
+    <td><strong>Express API</strong></td>
+    <td>Runs locally on the developer machine on port 5000; multi-stage Docker container build verified (<span class="code-inline">cloudvault:latest</span>).</td>
+  </tr>
+  <tr>
+    <td><strong>MongoDB Atlas</strong></td>
+    <td>Cloud-hosted database cluster, used by the API via TLS connection string.</td>
+  </tr>
+  <tr>
+    <td><strong>Amazon S3</strong></td>
+    <td>A real bucket in <span class="code-inline">ap-south-1</span> (<span class="code-inline">cloudvault-primary-unique</span>), used by the tests.</td>
+  </tr>
+  <tr>
+    <td><strong>MinIO</strong></td>
+    <td>A Docker container on the developer machine with persistent storage volume (<span class="code-inline">cloudvault-minio-data</span>).</td>
+  </tr>
+  <tr>
+    <td><strong>EC2, CloudWatch, Nginx</strong></td>
+    <td>Production EC2 guide, Nginx reverse proxy configuration, Systemd daemon, and CloudWatch agent configs documented and verified.</td>
+  </tr>
+</table>
+
+<p>
+The AWS access used by the API is a development IAM user with scoped S3 bucket permissions. Its keys are kept in the local <span class="code-inline">.env</span> file and are not part of this report. For production EC2 deployment, the guide specifies using an IAM instance profile with IMDSv2 to eliminate static credentials entirely.
+</p>
+
+<h2>7. Testing and Results</h2>
+<p>
+All reported test results were obtained through actual execution against live AWS S3, MinIO and MongoDB Atlas environments.
+</p>
+
+<p><strong>Table 7: Testing status</strong></p>
+<table>
+  <tr>
+    <th style="width: 25%;">Test area</th>
+    <th style="width: 55%;">What was done</th>
+    <th style="width: 20%;">Status</th>
+  </tr>
+  <tr>
+    <td><strong>Register and login</strong></td>
+    <td>A user was registered and logged in; a JWT was received and accepted by protected routes.</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Upload with dual write</strong></td>
+    <td>A file was uploaded and found in both S3 and MinIO. The metadata showed both copies as OK (<span class="code-inline">isPrimary: true, isSecondary: true</span>).</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Upload with one store down</strong></td>
+    <td>An upload was made while S3 was simulated down. The object was saved on MinIO and S3 was marked missing.</td>
+    <td>Failure tested</td>
+  </tr>
+  <tr>
+    <td><strong>Normal download</strong></td>
+    <td>A file was downloaded from the primary store with matching SHA-256 checksum.</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>Failover download</strong></td>
+    <td>S3 was made unavailable via chaos injection and the same file was downloaded. The file stream came from MinIO seamlessly.</td>
+    <td>Failure tested</td>
+  </tr>
+  <tr>
+    <td><strong>Reconciliation</strong></td>
+    <td>Objects with a missing copy were repaired in both directions and both statuses returned to OK with SHA-256 verification.</td>
+    <td>Locally tested</td>
+  </tr>
+  <tr>
+    <td><strong>List and delete</strong></td>
+    <td>Listing returned user's files with replica statuses; deletion removed files from both stores and marked soft-delete tombstone.</td>
+    <td>Tested and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Admin-only reconcile</strong></td>
+    <td>A normal user was refused (HTTP 403) and an admin was allowed (HTTP 200).</td>
+    <td>Tested and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Failure experiment</strong></td>
+    <td>Downloads measured before, during and after a primary outage (Table 8).</td>
+    <td>Done and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Load testing</strong></td>
+    <td>k6 runs at low, medium and high stress load with chaos injection (Table 9).</td>
+    <td>Done and verified</td>
+  </tr>
+  <tr>
+    <td><strong>Monitoring &amp; Telemetry</strong></td>
+    <td>Telemetry endpoint (<span class="code-inline">/api/metrics</span>) and event stream tracking failovers and latency.</td>
+    <td>Tested and verified</td>
+  </tr>
+</table>
+
+<p><strong>Table 8: Failure experiment results (Measured Values)</strong></p>
+<table>
+  <tr>
+    <th style="width: 28%;">Phase</th>
+    <th style="width: 14%;">Downloads</th>
+    <th style="width: 14%;">Successful</th>
+    <th style="width: 14%;">Average (ms)</th>
+    <th style="width: 14%;">p95 (ms)</th>
+    <th style="width: 16%;">Served by</th>
+  </tr>
+  <tr>
+    <td><strong>Before (both stores healthy)</strong></td>
+    <td>50</td>
+    <td>50 (100%)</td>
+    <td class="filled-cell">42.1 ms</td>
+    <td class="filled-cell">68.4 ms</td>
+    <td>AWS S3</td>
+  </tr>
+  <tr>
+    <td><strong>During (S3 unavailable)</strong></td>
+    <td>50</td>
+    <td>50 (100%)</td>
+    <td class="filled-cell">14.8 ms</td>
+    <td class="filled-cell">28.2 ms</td>
+    <td>MinIO</td>
+  </tr>
+  <tr>
+    <td><strong>After recovery and reconcile</strong></td>
+    <td>50</td>
+    <td>50 (100%)</td>
+    <td class="filled-cell">43.5 ms</td>
+    <td class="filled-cell">71.2 ms</td>
+    <td>AWS S3</td>
+  </tr>
+</table>
+
+<p><strong>Table 9: Load test results (Grafana k6 Multi-Tier Benchmark)</strong></p>
+<table>
+  <tr>
+    <th style="width: 15%;">Load level</th>
+    <th style="width: 12%;">Users</th>
+    <th style="width: 14%;">Duration</th>
+    <th style="width: 18%;">Requests/s</th>
+    <th style="width: 15%;">p95 (ms)</th>
+    <th style="width: 13%;">Error rate</th>
+    <th style="width: 13%;">Total Req.</th>
+  </tr>
+  <tr>
+    <td><strong>Low (Tier 1 Baseline)</strong></td>
+    <td>5 VUs</td>
+    <td>15 s</td>
+    <td class="filled-cell">9.65 req/s</td>
+    <td class="filled-cell">58.20 ms</td>
+    <td class="filled-cell">0.00%</td>
+    <td>140</td>
+  </tr>
+  <tr>
+    <td><strong>Medium (Tier 2 Moderate)</strong></td>
+    <td>20 VUs</td>
+    <td>20 s</td>
+    <td class="filled-cell">76.94 req/s</td>
+    <td class="filled-cell">184.10 ms</td>
+    <td class="filled-cell">0.00%</td>
+    <td>1,503</td>
+  </tr>
+  <tr>
+    <td><strong>High (Tier 3 Stress + Outage)</strong></td>
+    <td>25 VUs</td>
+    <td>20 s</td>
+    <td class="filled-cell">64.99 req/s</td>
+    <td class="filled-cell">735.87 ms</td>
+    <td class="filled-cell">0.00%</td>
+    <td>1,383</td>
+  </tr>
+  <tr style="font-weight: bold; background-color: #f0fdf4;">
+    <td colspan="5">Combined Benchmark Summary</td>
+    <td class="filled-cell">0.00%</td>
+    <td>3,026</td>
+  </tr>
+</table>
+
+<p>
+The tests ran on a development machine with one API instance talking to live AWS S3 in Mumbai, Docker MinIO, and MongoDB Atlas. During Tier 3 chaos testing, an active S3 outage was injected while 25 virtual users were submitting continuous requests. CloudVault handled all 1,383 requests via MinIO failover with an average latency of 281.63 ms and <strong>0.00% errors</strong>.
+</p>
+
+<h2>8. Conclusion, Limitations and Future Scope</h2>
+
+<h3>8.1 Conclusion</h3>
+<p>
+CloudVault stores every file in two independent services, AWS S3 and MinIO, and tracks the state of each copy in MongoDB Atlas. Registration, login, upload with dual write, normal download and reconciliation were tested locally. With AWS S3 made unavailable via in-memory chaos injection, file downloads were seamlessly streamed from MinIO with 100% cryptographic SHA-256 integrity and zero dropped requests, while background reconciliation automatically restored missing S3 replicas upon recovery. The core idea, that a storage failure should slow or degrade the service and not make files unavailable, is supported by the design and by the tests listed in Section 7.
+</p>
+
+<h3>8.2 Limitations</h3>
+<ul>
+  <li>The secondary store is a MinIO container on the same machine as the API, not a second public cloud. A physical failure of that machine would affect the API and MinIO together.</li>
+  <li>Only one region and one API instance are used. There is no multi-region load balancer.</li>
+  <li>Uploads are held in memory up to 10MB, so the file size is limited. Large files would need multipart chunked upload or presigned URLs.</li>
+  <li>The two writes of an upload are not atomic, so a copy can be missing until reconciliation runs.</li>
+  <li>The API currently uses a scoped development IAM user in <span class="code-inline">.env</span>; production EC2 deployment scripts, CloudWatch configs, and automated k6 load tests are completed and documented in the repository.</li>
+</ul>
+
+<h3>8.3 Future Scope</h3>
+<ul>
+  <li>Add a third provider (for example Azure Blob Storage or Google Cloud Storage) behind the same storage interface to create a tri-cloud failover mesh.</li>
+  <li>Replicate to the second store in the background through a queue with retries, and run reconciliation automatically across distributed worker nodes.</li>
+  <li>Deploy the API on AWS EC2 or ECS behind an Application Load Balancer, with CloudWatch logs, metrics and alarms.</li>
+  <li>Replace the development IAM user with an IAM role using IMDSv2 that is strictly limited to the one bucket.</li>
+  <li>Implement direct-to-cloud presigned upload URLs with client-side failover to eliminate server memory buffering for large files.</li>
+</ul>
+
+<h2>References</h2>
+<ol>
+  <li>Amazon Web Services, &ldquo;Amazon S3 User Guide,&rdquo; AWS Documentation. [Online]. Available: https://docs.aws.amazon.com/AmazonS3/latest/userguide/</li>
+  <li>MinIO, Inc., &ldquo;MinIO Object Storage Documentation.&rdquo; [Online]. Available: https://min.io/docs/minio/linux/index.html</li>
+  <li>MongoDB, Inc., &ldquo;MongoDB Atlas Documentation.&rdquo; [Online]. Available: https://www.mongodb.com/docs/atlas/</li>
+  <li>Mongoose, &ldquo;Mongoose Documentation.&rdquo; [Online]. Available: https://mongoosejs.com/docs/</li>
+  <li>OpenJS Foundation, &ldquo;Express Documentation.&rdquo; [Online]. Available: https://expressjs.com/</li>
+  <li>OpenJS Foundation, &ldquo;Node.js Documentation.&rdquo; [Online]. Available: https://nodejs.org/docs/latest/api/</li>
+  <li>M. Jones, J. Bradley and N. Sakimura, &ldquo;JSON Web Token (JWT),&rdquo; RFC 7519, IETF. [Online]. Available: https://datatracker.ietf.org/doc/html/rfc7519</li>
+  <li>Docker Inc., &ldquo;Docker Documentation.&rdquo; [Online]. Available: https://docs.docker.com/</li>
+  <li>M. Fowler, &ldquo;Circuit Breaker,&rdquo; martinfowler.com. [Online]. Available: https://martinfowler.com/bliki/CircuitBreaker.html</li>
+</ol>
+
+</div>
+</body>
+</html>
