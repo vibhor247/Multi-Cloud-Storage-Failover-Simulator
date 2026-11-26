@@ -166,15 +166,6 @@ For complete payload schemas, response structures, and curl examples, see [docs/
 
 ---
 
-## 🎓 Viva Voce & Demonstration Guide
-
-CloudVault was engineered with academic rigor for final-year engineering defense and viva voce examination:
-- **5-Minute Live Demonstration Script:** See [docs/FAILOVER_DEMONSTRATION.md](file:///c:/Users/vibho/OneDrive/Desktop/Multi-Cloud-Storage-Failover-Simulator/docs/FAILOVER_DEMONSTRATION.md) for step-by-step presentation actions.
-- **Viva Defense Handbook (35+ Q&A):** See [docs/VIVA_QUESTIONS.md](file:///c:/Users/vibho/OneDrive/Desktop/Multi-Cloud-Storage-Failover-Simulator/docs/VIVA_QUESTIONS.md) covering CAP theorem, split-brain avoidance, ETag vs SHA-256 trade-offs, and live code modification scenarios.
-- **Academic Project Report:** See [docs/PROJECT_REPORT.md](file:///c:/Users/vibho/OneDrive/Desktop/Multi-Cloud-Storage-Failover-Simulator/docs/PROJECT_REPORT.md) for the 17-chapter university engineering submission.
-
----
-
 ## 📁 Project Directory Structure
 
 ```text
@@ -187,15 +178,6 @@ Multi-Cloud-Storage-Failover-Simulator/
 │   │   └── main.jsx            # Application entrypoint
 │   ├── dist/                   # Production-compiled bundle
 │   └── vite.config.js          # Vite build configuration
-├── docs/                       # Technical & Academic Documentation
-│   ├── ARCHITECTURE.md         # System design, data flow & database schema
-│   ├── API_DOCUMENTATION.md    # REST API endpoints & payload specifications
-│   ├── DEPLOYMENT_GUIDE.md     # Production deployment manual (Local, Docker, EC2)
-│   ├── FAILOVER_DEMONSTRATION.md # 5-minute evaluator live demonstration script
-│   ├── PROJECT_REPORT.md       # Complete 17-chapter academic project report
-│   ├── TESTING_REPORT.md       # Test matrix & k6 benchmark results
-│   ├── VIVA_QUESTIONS.md       # 35+ Viva voce questions and defense answers
-│   └── deployment/             # Nginx, Systemd, IAM, & CloudWatch configs
 ├── load-tests/                 # Grafana k6 Load & Stress Testing Suite
 │   ├── tier1-baseline.js       # 5 VU baseline benchmark
 │   ├── tier2-moderate.js       # 20 VU moderate load test
