@@ -1,11 +1,26 @@
+coverage/
+scratch/
 
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
 node_modules/
 client/node_modules/
-.env
-logs/
-coverage/
-.DS_Store
 
-scratch/
-*.log
+# Documentation
+docs/
+
+# Build output
 client/dist/
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
